@@ -29,6 +29,14 @@ function TradingDashboard() {
     queryFn: async () => (await apiClient.get<PaginatedResponse<GoldAccount>>('/gold-accounts?page_size=50')).data.items,
   });
 
+  const { data: currentUser } = useQuery({
+    queryKey: ['dg-current-user'],
+    queryFn: async () => (await apiClient.get<{ permissions: string[] }>('/auth/me')).data,
+  });
+  const canManagePolicy = Boolean(
+    currentUser?.permissions?.some((permission) => ['gold_rates:write', 'settings:manage'].includes(permission))
+  );
+
   const activeAccId = selectedAccountId || (accounts?.[0]?.id ? String(accounts[0].id) : '');
 
   const { data: policy } = useQuery({
@@ -183,8 +191,9 @@ function TradingDashboard() {
 
           <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
             <h3 className="text-sm font-bold text-navy flex items-center gap-2"><TrendingUp className="h-4 w-4 text-gold-700" /> Sell Digital Gold (Up to 100%)</h3>
+            <p className="text-xs text-slate-500">You can sell any quantity up to your full available gold balance.</p>
             <label className="block text-xs font-semibold">Grams to Sell</label>
-            <input type="number" step="0.0001" min="0.01" value={sellGrams} onChange={(e) => setSellGrams(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+            <input type="number" step="0.0001" min="0.0001" max={holding?.current_balance_grams ?? undefined} value={sellGrams} onChange={(e) => setSellGrams(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => sellMutation.mutate(false)} disabled={sellMutation.isPending} className="rounded-lg border border-navy py-2 text-xs font-semibold text-navy hover:bg-slate-50">
                 Sell Entered Grams
@@ -199,18 +208,21 @@ function TradingDashboard() {
         {/* Purity Tiers & Company Policy */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <h3 className="text-sm font-bold text-navy">Purity Tiers (18K, 22K, 24K)</h3>
+            <h3 className="text-sm font-bold text-navy">Metal Purity Tiers</h3>
+            <p className="text-[11px] text-slate-500">Purity is the metal grade. Making charges and wastage are separate charge settings; net weight is recorded separately for each physical product.</p>
             <div className="divide-y divide-slate-100 text-xs">
               {(tiers ?? []).map((t: { purity: string; active_rate_per_gram: number; making_charge_per_gram: number; wastage_percentage: number }) => (
-                <div key={t.purity} className="py-2 flex items-center justify-between">
-                  <span className="font-bold text-navy">{t.purity} Gold</span>
-                  <span>Rate: {formatINR(t.active_rate_per_gram)}/g • Making: {formatINR(t.making_charge_per_gram)}/g • Wastage: {t.wastage_percentage}%</span>
+                <div key={t.purity} className="grid grid-cols-2 gap-2 py-2 sm:grid-cols-4">
+                  <span className="font-bold text-navy">{t.purity === 'Silver' ? 'Silver' : t.purity + ' Gold'}</span>
+                  <span>Rate: {formatINR(t.active_rate_per_gram)}/g</span>
+                  <span>Making: {formatINR(t.making_charge_per_gram)}/g</span>
+                  <span>Wastage: {t.wastage_percentage}%</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {policy && (
+          {policy && canManagePolicy && (
             <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
               <h3 className="text-sm font-bold text-navy flex items-center gap-2"><Settings2 className="h-4 w-4 text-navy" /> Company Policy Flags</h3>
               <label className="flex items-center justify-between text-xs">
