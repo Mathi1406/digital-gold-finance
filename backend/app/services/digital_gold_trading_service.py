@@ -23,6 +23,7 @@ DEFAULT_TIERS = [
     ("24K", Decimal("150.00"), Decimal("1.00")),
     ("22K", Decimal("250.00"), Decimal("3.50")),
     ("18K", Decimal("320.00"), Decimal("5.00")),
+    ("Silver", Decimal("0.00"), Decimal("0.00")),
 ]
 
 
