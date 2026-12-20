@@ -18,6 +18,99 @@ import { formatGrams, formatINR, getApiErrorMessage } from '@/utils/format';
 
 const CATEGORIES = ['Gold Rings', 'Gold Chains', 'Gold Earrings', 'Gold Bangles', 'Gold Necklaces', 'Gold Coins', 'Silver Items'];
 
+function ProductImage({ product, compact = false }: { product: Product; compact?: boolean }) {
+  const legacySeedImage = product.image_url?.startsWith('data:image/svg+xml;base64,') ?? false;
+  const hasUploadedImage = Boolean(product.image_url && !legacySeedImage);
+  const category = (product.category + ' ' + product.name).toLowerCase();
+  const metalColor = product.metal_type.toLowerCase() === 'silver' || product.purity === 'Silver' ? '#CBD5E1' : '#C6A15B';
+  const isRing = category.includes('ring');
+  const isNecklace = category.includes('necklace') || category.includes('haram');
+  const isChain = category.includes('chain');
+  const isEarring = category.includes('earring') || category.includes('jhumka');
+  const isBangle = category.includes('bangle') || category.includes('kada');
+  const isCoin = category.includes('coin') || category.includes('bullion');
+  const isSilverItem = product.metal_type.toLowerCase() === 'silver' || product.purity === 'Silver';
+
+  return (
+    <div className={compact ? 'h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-navy' : 'h-36 w-full overflow-hidden bg-navy'}>
+      {hasUploadedImage ? (
+        <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
+      ) : (
+        <svg viewBox="0 0 320 220" role="img" aria-label={product.name} className="h-full w-full">
+          <defs>
+            <linearGradient id={'metal-' + product.id} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#F8E7B0" />
+              <stop offset="50%" stopColor={metalColor} />
+              <stop offset="100%" stopColor="#8B6A32" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="220" fill="#101B2D" />
+          <circle cx="160" cy="96" r="76" fill="#FFFFFF" opacity="0.035" />
+          <g stroke={'url(#metal-' + product.id + ')'} fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {isRing && (
+              <g>
+                <ellipse cx="160" cy="104" rx="39" ry="27" strokeWidth="12" transform="rotate(-18 160 104)" />
+                <path d="M145 66 L160 42 L175 66 L160 78 Z" fill={metalColor} strokeWidth="3" />
+                <path d="M151 65 L160 53 L169 65" stroke="#FFF4D6" strokeWidth="2" />
+              </g>
+            )}
+            {isNecklace && (
+              <g>
+                <path d="M91 48 C93 119 119 139 160 151 C201 139 227 119 229 48" strokeWidth="8" />
+                <path d="M146 143 L160 166 L174 143 L160 127 Z" fill={metalColor} strokeWidth="3" />
+                <circle cx="160" cy="174" r="5" fill="#FFF4D6" stroke="none" />
+              </g>
+            )}
+            {isChain && !isNecklace && (
+              <g>
+                <path d="M90 58 C105 137 133 151 160 151 C187 151 215 137 230 58" strokeWidth="7" />
+                <path d="M103 74 C122 112 138 126 160 126 C182 126 198 112 217 74" strokeWidth="4" />
+                <circle cx="160" cy="151" r="8" fill={metalColor} strokeWidth="2" />
+              </g>
+            )}
+            {isEarring && (
+              <g>
+                <path d="M115 53 L115 76 M205 53 L205 76" strokeWidth="5" />
+                <circle cx="115" cy="91" r="13" strokeWidth="6" />
+                <circle cx="205" cy="91" r="13" strokeWidth="6" />
+                <path d="M115 106 L115 132 L128 145 L141 132 L141 106" strokeWidth="5" />
+                <path d="M179 106 L179 132 L192 145 L205 132 L205 106" strokeWidth="5" />
+              </g>
+            )}
+            {isBangle && (
+              <g>
+                <ellipse cx="142" cy="100" rx="35" ry="51" strokeWidth="10" transform="rotate(-18 142 100)" />
+                <ellipse cx="181" cy="100" rx="35" ry="51" strokeWidth="10" transform="rotate(18 181 100)" />
+              </g>
+            )}
+            {isCoin && (
+              <g>
+                <circle cx="160" cy="98" r="54" strokeWidth="10" />
+                <circle cx="160" cy="98" r="42" strokeWidth="3" />
+                <path d="M160 64 L169 88 L194 89 L174 104 L181 128 L160 114 L139 128 L146 104 L126 89 L151 88 Z" fill={metalColor} strokeWidth="2" />
+              </g>
+            )}
+            {isSilverItem && !isCoin && (
+              <g>
+                <path d="M98 82 L222 82 L209 139 L111 139 Z" fill={metalColor} fillOpacity="0.25" strokeWidth="7" />
+                <path d="M111 94 L209 94 M116 127 L204 127" strokeWidth="3" />
+                <path d="M142 105 L160 96 L178 105 L160 119 Z" fill={metalColor} strokeWidth="2" />
+              </g>
+            )}
+            {!isRing && !isNecklace && !isChain && !isEarring && !isBangle && !isCoin && !isSilverItem && (
+              <g>
+                <path d="M160 47 L190 83 L160 132 L130 83 Z" fill={metalColor} fillOpacity="0.35" strokeWidth="6" />
+                <path d="M130 83 L190 83 M160 47 L160 132" strokeWidth="3" />
+              </g>
+            )}
+          </g>
+          {!compact && <text x="160" y="190" textAnchor="middle" fill="#F7F6F2" fontFamily="Georgia,serif" fontSize="13">{product.category}</text>}
+        </svg>
+      )}
+    </div>
+  );
+}
+
 export function ProductsPage() {
   const { hasPermission } = useAuth();
   const { toast } = useToast();
@@ -165,7 +258,7 @@ export function ProductsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(data?.items ?? []).map((p) => (
               <div key={p.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col">
-                {p.image_url && <img src={p.image_url} alt={p.name} className="h-36 w-full object-cover bg-navy" />}
+                <ProductImage product={p} />
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -173,9 +266,14 @@ export function ProductsPage() {
                       <StatusBadge status={p.availability_status} />
                     </div>
                     <h3 className="mt-1 text-sm font-semibold text-navy line-clamp-1">{p.name}</h3>
-                    <p className="text-xs text-slate-500">{p.category} • {p.purity}</p>
+                    <p className="text-xs text-slate-500">{p.category} • {p.metal_type} • {p.purity}</p>
+                    <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-500">
+                      <span>Net weight: <strong className="text-charcoal">{formatGrams(p.net_weight, 2)}</strong></span>
+                      <span>Making: <strong className="text-charcoal">{formatINR(p.making_charges)}</strong></span>
+                      <span>Wastage: <strong className="text-charcoal">{p.wastage_percentage}%</strong></span>
+                    </div>
                     <div className="mt-2 flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Net: <strong>{formatGrams(p.net_weight, 2)}</strong></span>
+                      <span className="text-slate-500">Estimated price</span>
                       <span className="font-bold text-gold-700">{formatINR(p.estimated_price)}</span>
                     </div>
                   </div>
@@ -213,6 +311,7 @@ export function ProductsPage() {
                   <th className="px-4 py-3">Purity</th>
                   <th className="px-4 py-3 text-right">Net Wt</th>
                   <th className="px-4 py-3 text-right">Making</th>
+                  <th className="px-4 py-3 text-right">Wastage</th>
                   <th className="px-4 py-3 text-right">Est. Price</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Actions</th>
@@ -222,11 +321,12 @@ export function ProductsPage() {
                 {(data?.items ?? []).map((p) => (
                   <tr key={p.id}>
                     <td className="px-4 py-2.5 font-mono font-semibold text-navy">{p.product_code}</td>
-                    <td className="px-4 py-2.5 font-medium">{p.name}</td>
+                    <td className="px-4 py-2.5"><div className="flex items-center gap-2.5"><ProductImage product={p} compact /><span className="font-medium">{p.name}</span></div></td>
                     <td className="px-4 py-2.5">{p.category}</td>
                     <td className="px-4 py-2.5">{p.purity}</td>
                     <td className="px-4 py-2.5 text-right">{formatGrams(p.net_weight, 2)}</td>
                     <td className="px-4 py-2.5 text-right">{formatINR(p.making_charges)}</td>
+                    <td className="px-4 py-2.5 text-right">{p.wastage_percentage}%</td>
                     <td className="px-4 py-2.5 text-right font-bold text-navy">{formatINR(p.estimated_price)}</td>
                     <td className="px-4 py-2.5"><StatusBadge status={p.availability_status} /></td>
                     <td className="px-4 py-2.5 text-right">
