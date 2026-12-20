@@ -58,6 +58,14 @@ function PermissionGuard({ perms, children }: { perms: string[]; children: React
   return <>{children}</>;
 }
 
+function DashboardRoute() {
+  const { hasPermission } = useAuth();
+  if (!hasPermission("dashboard:read")) {
+    return <Navigate to="/gold-accounts" replace />;
+  }
+  return <DashboardPage />;
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -74,7 +82,7 @@ export function App() {
                   </ProtectedRoute>
                 }
               >
-                <Route index element={<DashboardPage />} />
+                <Route index element={<DashboardRoute />} />
                 <Route path="customers" element={<PermissionGuard perms={['customers:read', 'customers:read_own']}><CustomersPage /></PermissionGuard>} />
                 <Route path="customers/:id" element={<PermissionGuard perms={['customers:read', 'customers:read_own']}><CustomerDetailPage /></PermissionGuard>} />
                 <Route path="gold-accounts" element={<PermissionGuard perms={['gold_accounts:read', 'gold_accounts:read_own']}><GoldAccountsPage /></PermissionGuard>} />
@@ -93,7 +101,7 @@ export function App() {
                 <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="activity-logs" element={<PermissionGuard perms={['activity_logs:read']}><ActivityLogsPage /></PermissionGuard>} />
                 <Route path="profile" element={<ProfilePage />} />
-                <Route path="settings" element={<SettingsPage />} />
+                <Route path="settings" element={<PermissionGuard perms={["settings:manage"]}><SettingsPage /></PermissionGuard>} />
                 <Route path="*" element={<AccessDeniedPage title="Page Not Found (404)" message="The requested page could not be found." />} />
               </Route>
             </Routes>
