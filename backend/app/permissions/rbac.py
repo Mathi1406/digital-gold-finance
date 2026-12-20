@@ -72,7 +72,6 @@ ROLE_PERMISSIONS_MAP: dict[str, list[str]] = {
         "notifications:read", "activity_logs:read",
     ],
     ROLE_CUSTOMER: [
-        "dashboard:read",
         "customers:read_own",
         "gold_accounts:read_own",
         "gold_rates:read",
@@ -128,9 +127,15 @@ def get_user_permissions(user: User) -> set[str]:
     if not user.role:
         return set()
     db_perms = {rp.permission.code for rp in user.role.role_permissions if rp.permission}
-    if db_perms:
-        return db_perms
-    return set(ROLE_PERMISSIONS_MAP.get(user.role.name, []))
+    if not db_perms:
+        db_perms = set(ROLE_PERMISSIONS_MAP.get(user.role.name, []))
+
+    # Customer accounts must never inherit the employee executive dashboard permission,
+    # including when an existing database still contains the legacy seeded permission.
+    if is_customer_user(user):
+        db_perms.discard("dashboard:read")
+
+    return db_perms
 
 
 def require_roles(allowed_roles: Iterable[str]) -> Callable:
