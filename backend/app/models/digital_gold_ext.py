@@ -24,11 +24,11 @@ class CompanyGoldPolicy(Base, TimestampMixin):
 
 
 class PurityTierConfig(Base, TimestampMixin):
-    """Purity tiers (18K, 22K, 24K) with making charges and wastage support."""
+    """Metal purity tiers (24K, 22K, 18K and Silver), separate from product weights and charges."""
     __tablename__ = "purity_tier_configs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    purity: Mapped[str] = mapped_column(String(10), unique=True, nullable=False, index=True)  # 18K, 22K, 24K
+    purity: Mapped[str] = mapped_column(String(10), unique=True, nullable=False, index=True)  # 24K, 22K, 18K, Silver
     making_charge_per_gram: Mapped[Decimal] = mapped_column(Numeric(18, 2), default=Decimal("0.00"), nullable=False)
     wastage_percentage: Mapped[Decimal] = mapped_column(Numeric(5, 2), default=Decimal("0.00"), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
