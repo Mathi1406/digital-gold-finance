@@ -51,7 +51,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Roles & RBAC', to: '/roles', icon: <ShieldCheck className="h-4 w-4" />, perms: ['roles:read'] },
   { label: 'Activity Logs', to: '/activity-logs', icon: <Activity className="h-4 w-4" />, perms: ['activity_logs:read'] },
   { label: 'Notifications', to: '/notifications', icon: <Bell className="h-4 w-4" />, perms: ['notifications:read'] },
-  { label: 'Settings', to: '/settings', icon: <Settings className="h-4 w-4" />, perms: ['dashboard:read'] },
+  { label: 'Settings', to: '/settings', icon: <Settings className="h-4 w-4" />, perms: ['settings:manage'] },
 ];
 
 export function AppLayout() {
